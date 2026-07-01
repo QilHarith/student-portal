@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block title %}Assignments{% endblock %}
+{% block page_title %}Assignments{% endblock %}
+{% block content %}
+
+<div class="stats-grid" style="grid-template-columns:repeat(4,1fr)">
+  {% set submitted = assignments|selectattr('status','eq','Submitted')|list|length %}
+  {% set pending = assignments|selectattr('status','eq','Pending')|list|length %}
+  {% set late = assignments|selectattr('status','eq','Late')|list|length %}
+  <div class="stat-card blue">
+    <div class="stat-label">Total Assignments</div>
+    <div class="stat-value">{{ assignments|length }}</div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-label">Submitted</div>
+    <div class="stat-value">{{ submitted }}</div>
+  </div>
+  <div class="stat-card gold">
+    <div class="stat-label">Pending</div>
+    <div class="stat-value">{{ pending }}</div>
+  </div>
+  <div class="stat-card" style="border-top-color:var(--red)">
+    <div class="stat-label">Late</div>
+    <div class="stat-value" style="color:var(--red)">{{ late }}</div>
+  </div>
+</div>
+
+<div class="card mb-6">
+  <div class="card-header"><span class="card-title">📁 All Assignments</span></div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Assignment</th><th>Subject</th><th>Due Date</th><th>Status</th><th>Score</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for a in assignments %}
+        <tr id="row-{{ a.id }}">
+          <td><strong>{{ a.title }}</strong></td>
+          <td><span class="badge badge-gray">{{ a.subject }}</span></td>
+          <td style="color:var(--muted)">{{ a.due }}</td>
+          <td>
+            <span class="badge {% if a.status=='Submitted' %}badge-green{% elif a.status=='Pending' %}badge-amber{% else %}badge-red{% endif %}">
+              {{ a.status }}
+            </span>
+          </td>
+          <td>{{ a.score if a.score else '—' }}</td>
+          <td>
+            {% if a.status == 'Pending' %}
+            <button class="btn btn-primary btn-sm" onclick="openModal('{{ a.id }}','{{ a.title }}')">Upload</button>
+            {% elif a.submitted_file %}
+            <span style="font-size:12px;color:var(--muted)">📎 {{ a.submitted_file }}</span>
+            {% else %}—{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Upload Modal -->
+<div id="modal-overlay" style="display:none;position:fixed;inset:0;background:rgba(13,27,53,.5);z-index:1000;align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:16px;padding:28px;width:480px;max-width:90vw;box-shadow:0 20px 60px rgba(0,0,0,.2)">
+    <h3 style="font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;margin-bottom:4px">Submit Assignment</h3>
+    <p id="modal-title" style="color:var(--muted);font-size:13px;margin-bottom:22px"></p>
+
+    <form method="POST" enctype="multipart/form-data">
+      <input type="hidden" name="assignment_id" id="modal-aid">
+      <div class="form-group">
+        <label class="form-label">Select File</label>
+        <div id="drop-zone" style="border:2px dashed var(--border);border-radius:10px;padding:28px;text-align:center;cursor:pointer;transition:all .15s"
+             onclick="document.getElementById('file-input').click()"
+             ondragover="event.preventDefault();this.style.borderColor='var(--blue-accent)'"
+             ondragleave="this.style.borderColor='var(--border)'"
+             ondrop="handleDrop(event)">
+          <div style="font-size:28px;margin-bottom:8px">📤</div>
+          <div style="font-weight:600;color:var(--navy)">Click to choose or drag & drop</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px">PDF, DOCX, TXT, ZIP, PNG, JPG</div>
+          <div id="file-name" style="margin-top:10px;font-size:13px;color:var(--blue-accent);font-weight:600"></div>
+        </div>
+        <input type="file" id="file-input" name="file" style="display:none" accept=".pdf,.docx,.doc,.txt,.zip,.png,.jpg" onchange="showFileName(this)">
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px">
+        <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn btn-success">Submit Assignment</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function openModal(id, title) {
+  document.getElementById('modal-aid').value = id;
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-overlay').style.display = 'flex';
+}
+function closeModal() {
+  document.getElementById('modal-overlay').style.display = 'none';
+}
+function showFileName(input) {
+  if (input.files[0]) {
+    document.getElementById('file-name').textContent = '✓ ' + input.files[0].name;
+    document.getElementById('drop-zone').style.borderColor = 'var(--green)';
+  }
+}
+function handleDrop(e) {
+  e.preventDefault();
+  const file = e.dataTransfer.files[0];
+  if (file) {
+    document.getElementById('file-input').files = e.dataTransfer.files;
+    document.getElementById('file-name').textContent = '✓ ' + file.name;
+    document.getElementById('drop-zone').style.borderColor = 'var(--green)';
+  }
+}
+document.getElementById('modal-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+</script>
+{% endblock %}

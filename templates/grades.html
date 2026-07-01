@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Grades{% endblock %}
+{% block page_title %}Grades & Results{% endblock %}
+{% block content %}
+
+<div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+  <div class="stat-card blue">
+    <div class="stat-label">Cumulative GPA</div>
+    <div class="stat-value">{{ gpa }}</div>
+    <div class="stat-sub">{{ 'Excellent' if gpa>=3.7 else ('Good' if gpa>=3.0 else ('Satisfactory' if gpa>=2.0 else 'Needs improvement')) }}</div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-label">Subjects Enrolled</div>
+    <div class="stat-value">{{ grades|length }}</div>
+    <div class="stat-sub">this semester</div>
+  </div>
+  <div class="stat-card gold">
+    <div class="stat-label">Total Credit Hours</div>
+    <div class="stat-value">{{ grades|sum(attribute='credit') }}</div>
+    <div class="stat-sub">registered credits</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">📊 Semester Grade Report</span>
+    <span class="badge badge-blue">Semester 2, 2024/2025</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Subject</th>
+          <th>Code</th>
+          <th>Credits</th>
+          <th>Midterm</th>
+          <th>Final Exam</th>
+          <th>Overall</th>
+          <th>Grade</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for g in grades %}
+        {% set overall = ((g.mid * 0.4) + (g.final * 0.6))|round(1) %}
+        <tr>
+          <td><strong>{{ g.subject }}</strong></td>
+          <td style="color:var(--muted)">{{ g.code }}</td>
+          <td style="text-align:center">{{ g.credit }}</td>
+          <td>
+            <div style="font-weight:600">{{ g.mid }}/100</div>
+            <div class="progress-bar" style="width:80px;margin-top:4px">
+              <div class="progress-fill {% if g.mid>=70 %}fill-green{% elif g.mid>=50 %}fill-amber{% else %}fill-red{% endif %}" style="width:{{ g.mid }}%"></div>
+            </div>
+          </td>
+          <td>
+            <div style="font-weight:600">{{ g.final }}/100</div>
+            <div class="progress-bar" style="width:80px;margin-top:4px">
+              <div class="progress-fill {% if g.final>=70 %}fill-green{% elif g.final>=50 %}fill-amber{% else %}fill-red{% endif %}" style="width:{{ g.final }}%"></div>
+            </div>
+          </td>
+          <td style="font-weight:700">{{ overall }}</td>
+          <td>
+            <span class="badge {% if g.grade.startswith('A') %}badge-green{% elif g.grade.startswith('B') %}badge-blue{% elif g.grade.startswith('C') %}badge-amber{% else %}badge-red{% endif %}" style="font-size:13px;padding:4px 12px">
+              {{ g.grade }}
+            </span>
+          </td>
+          <td>
+            <span class="badge {% if overall >= 50 %}badge-green{% else %}badge-red{% endif %}">
+              {{ 'Pass' if overall >= 50 else 'Fail' }}
+            </span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card mt-4">
+  <div class="card-header"><span class="card-title">📌 Grading Scale Reference</span></div>
+  <div class="card-body">
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      {% for grade,range in [('A+','90-100'),('A','85-89'),('A-','80-84'),('B+','75-79'),('B','70-74'),('B-','65-69'),('C+','60-64'),('C','55-59'),('D','50-54'),('F','< 50')] %}
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 14px;text-align:center;min-width:70px">
+        <div style="font-weight:700;font-size:15px;color:var(--navy)">{{ grade }}</div>
+        <div style="font-size:11px;color:var(--muted)">{{ range }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

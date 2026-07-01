@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign In — UniPortal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #0D1B35; --indigo: #2A4B8D; --blue: #3B82F6; --cyan: #22D3EE;
+    --surface: #F8FAFF; --border: #E2E8F8; --text: #1E293B; --muted: #64748B;
+  }
+  body {
+    font-family: 'Inter', sans-serif; min-height: 100vh;
+    display: grid; grid-template-columns: 1fr 1fr;
+    background: var(--surface); color: var(--text);
+  }
+  /* ── Left panel ── */
+  .left-panel {
+    background: var(--navy); display: flex; flex-direction: column;
+    justify-content: center; padding: 60px 56px; position: relative; overflow: hidden;
+  }
+  .left-panel::before {
+    content: ''; position: absolute; top: -80px; right: -80px;
+    width: 360px; height: 360px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(34,211,238,.12) 0%, transparent 70%);
+  }
+  .left-panel::after {
+    content: ''; position: absolute; bottom: -60px; left: -40px;
+    width: 280px; height: 280px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(59,130,246,.10) 0%, transparent 70%);
+  }
+  .panel-badge {
+    display: inline-block; background: rgba(34,211,238,.15); color: var(--cyan);
+    border: 1px solid rgba(34,211,238,.3); font-size: 11px; font-weight: 700;
+    letter-spacing: .1em; text-transform: uppercase; padding: 5px 12px;
+    border-radius: 20px; margin-bottom: 28px; width: fit-content;
+  }
+  .panel-title {
+    font-family: 'Space Grotesk', sans-serif; font-size: 42px; font-weight: 700;
+    color: #fff; line-height: 1.1; margin-bottom: 16px;
+  }
+  .panel-title span { color: var(--cyan); }
+  .panel-desc { color: rgba(255,255,255,.5); font-size: 15px; line-height: 1.7; max-width: 380px; margin-bottom: 40px; }
+  .feature-list { display: flex; flex-direction: column; gap: 12px; }
+  .feature-item {
+    display: flex; align-items: center; gap: 12px;
+    color: rgba(255,255,255,.7); font-size: 14px;
+  }
+  .feature-dot {
+    width: 32px; height: 32px; border-radius: 8px; background: rgba(255,255,255,.07);
+    display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0;
+  }
+  /* ── Right panel ── */
+  .right-panel {
+    display: flex; align-items: center; justify-content: center;
+    padding: 40px;
+  }
+  .login-box { width: 100%; max-width: 400px; }
+  .login-header { margin-bottom: 32px; }
+  .login-header h2 {
+    font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700;
+    color: var(--navy); margin-bottom: 6px;
+  }
+  .login-header p { color: var(--muted); font-size: 14px; }
+
+  .form-group { margin-bottom: 18px; }
+  .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .form-control {
+    width: 100%; padding: 11px 14px; border: 1.5px solid var(--border);
+    border-radius: 10px; font-size: 14.5px; font-family: inherit;
+    color: var(--text); background: #fff; outline: none; transition: border-color .15s;
+  }
+  .form-control:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(59,130,246,.1); }
+
+  .btn-login {
+    width: 100%; padding: 12px; background: var(--navy); color: #fff;
+    border: none; border-radius: 10px; font-size: 15px; font-weight: 600;
+    cursor: pointer; font-family: inherit; transition: background .15s; margin-top: 4px;
+  }
+  .btn-login:hover { background: var(--indigo); }
+
+  .demo-box {
+    margin-top: 28px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px;
+  }
+  .demo-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 10px; }
+  .demo-cred {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px;
+  }
+  .demo-cred:last-child { border-bottom: none; padding-bottom: 0; }
+  .demo-cred .key { color: var(--muted); }
+  .demo-cred .val { font-family: monospace; font-weight: 600; color: var(--navy); background: #E8EDF8; padding: 2px 7px; border-radius: 4px; font-size: 12px; }
+
+  .flash { padding: 10px 14px; border-radius: 8px; font-size: 13.5px; font-weight: 500; margin-bottom: 16px; }
+  .flash.error { background: #FEE2E2; color: #991B1B; border: 1px solid #FECACA; }
+  .flash.success { background: #D1FAE5; color: #065F46; border: 1px solid #A7F3D0; }
+  .flash.info { background: #DBEAFE; color: #1E40AF; border: 1px solid #BFDBFE; }
+  .flash.warning { background: #FEF3C7; color: #92400E; }
+</style>
+</head>
+<body>
+<div class="left-panel">
+  <div class="panel-badge">In Lab 5 • Student Portal</div>
+  <h1 class="panel-title">Your campus,<br><span>everywhere.</span></h1>
+  <p class="panel-desc">Access grades, submit assignments, stay connected with your lecturers — all from one place.</p>
+  <div class="feature-list">
+    <div class="feature-item"><div class="feature-dot">📊</div> View grades and GPA in real time</div>
+    <div class="feature-item"><div class="feature-dot">📅</div> Track attendance across all subjects</div>
+    <div class="feature-item"><div class="feature-dot">📁</div> Submit assignments with file upload</div>
+    <div class="feature-item"><div class="feature-dot">✉️</div> Message lecturers directly</div>
+    <div class="feature-item"><div class="feature-dot">👤</div> Manage your personal profile</div>
+  </div>
+</div>
+
+<div class="right-panel">
+  <div class="login-box">
+    <div class="login-header">
+      <h2>Sign in to UniPortal</h2>
+      <p>Enter your student credentials to continue</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+    <div class="flash {{ cat }}">{{ msg }}</div>
+    {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+      <div class="form-group">
+        <label class="form-label">Student ID</label>
+        <input class="form-control" name="student_id" placeholder="e.g. S001" required autofocus>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-control" name="password" type="password" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn-login">Sign In →</button>
+    </form>
+
+    <div class="demo-box">
+      <div class="demo-label">Demo Credentials</div>
+      <div class="demo-cred">
+        <span class="key">Student 1</span>
+        <span class="val">S001 / password123</span>
+      </div>
+      <div class="demo-cred">
+        <span class="key">Student 2</span>
+        <span class="val">S002 / pass456</span>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

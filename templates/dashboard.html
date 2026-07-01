@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+
+<div class="stats-grid">
+  <div class="stat-card blue">
+    <div class="stat-label">Current GPA</div>
+    <div class="stat-value">{{ gpa }}</div>
+    <div class="stat-sub">out of 4.00</div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-label">Avg. Attendance</div>
+    <div class="stat-value">{{ avg_attendance }}%</div>
+    <div class="stat-sub">across all subjects</div>
+  </div>
+  <div class="stat-card gold">
+    <div class="stat-label">Pending Tasks</div>
+    <div class="stat-value">{{ pending }}</div>
+    <div class="stat-sub">assignments due</div>
+  </div>
+  <div class="stat-card cyan">
+    <div class="stat-label">Unread Messages</div>
+    <div class="stat-value">{{ unread }}</div>
+    <div class="stat-sub">from lecturers</div>
+  </div>
+</div>
+
+<div class="grid-2 mb-6">
+  <!-- Grades overview -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">📊 Grade Summary</span>
+      <a href="{{ url_for('grades') }}" class="btn btn-outline btn-sm">View All</a>
+    </div>
+    <div class="card-body" style="padding:0">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Subject</th><th>Mid</th><th>Final</th><th>Grade</th></tr>
+          </thead>
+          <tbody>
+            {% for g in grades %}
+            <tr>
+              <td><strong>{{ g.subject }}</strong><br><span style="font-size:11px;color:var(--muted)">{{ g.code }}</span></td>
+              <td>{{ g.mid }}</td>
+              <td>{{ g.final }}</td>
+              <td>
+                <span class="badge {% if g.grade.startswith('A') %}badge-green{% elif g.grade.startswith('B') %}badge-blue{% else %}badge-amber{% endif %}">
+                  {{ g.grade }}
+                </span>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Attendance overview -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">📅 Attendance Overview</span>
+      <a href="{{ url_for('attendance') }}" class="btn btn-outline btn-sm">View All</a>
+    </div>
+    <div class="card-body">
+      {% for a in attendance %}
+      <div style="margin-bottom:14px">
+        <div class="flex justify-between items-center">
+          <span style="font-size:13.5px;font-weight:600">{{ a.subject }}</span>
+          <span style="font-size:13px;font-weight:700;color:{% if a.percentage>=80 %}var(--green){% elif a.percentage>=70 %}var(--amber){% else %}var(--red){% endif %}">
+            {{ a.percentage }}%
+          </span>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:4px">{{ a.attended }}/{{ a.total }} classes</div>
+        <div class="progress-bar">
+          <div class="progress-fill {% if a.percentage>=80 %}fill-green{% elif a.percentage>=70 %}fill-amber{% else %}fill-red{% endif %}"
+               style="width:{{ a.percentage }}%"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- Student profile card -->
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">👤 Student Profile</span>
+    <a href="{{ url_for('profile') }}" class="btn btn-outline btn-sm">Edit Profile</a>
+  </div>
+  <div class="card-body">
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px">
+      <div>
+        <div class="text-muted" style="margin-bottom:4px">Full Name</div>
+        <div style="font-weight:600">{{ student.name }}</div>
+      </div>
+      <div>
+        <div class="text-muted" style="margin-bottom:4px">Student ID</div>
+        <div style="font-weight:600">{{ sid }}</div>
+      </div>
+      <div>
+        <div class="text-muted" style="margin-bottom:4px">Program</div>
+        <div style="font-weight:600">{{ student.program }}</div>
+      </div>
+      <div>
+        <div class="text-muted" style="margin-bottom:4px">Year</div>
+        <div style="font-weight:600">Year {{ student.year }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

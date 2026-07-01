@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block title %}Messages{% endblock %}
+{% block page_title %}Messages{% endblock %}
+{% block content %}
+
+<div class="grid-2" style="gap:24px;align-items:start">
+  <!-- Left: Compose + Inbox -->
+  <div style="display:flex;flex-direction:column;gap:20px">
+
+    <!-- Compose -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">✏️ New Message</span></div>
+      <div class="card-body">
+        <form method="POST">
+          <div class="form-group">
+            <label class="form-label">To (Lecturer)</label>
+            <select class="form-control" name="to" required>
+              <option value="">Select a lecturer…</option>
+              {% for name, email in lecturers.items() %}
+              <option value="{{ name }}">{{ name }} — {{ email }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Subject</label>
+            <input class="form-control" name="subject" placeholder="What is this about?" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Message</label>
+            <textarea class="form-control" name="body" rows="4" placeholder="Write your message…" required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Send Message →</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Sent -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">📤 Sent</span></div>
+      <div class="card-body" style="padding:0">
+        {% if sent %}
+        {% for m in sent|sort(attribute='time',reverse=True) %}
+        <div style="padding:14px 18px;border-bottom:1px solid var(--border);cursor:pointer" onclick="viewMsg('{{ m.id }}','{{ m.subject }}','To: {{ m.to }}','{{ m.time }}','{{ m.body|replace("'","\\'")|replace('\n',' ') }}','sent')">
+          <div class="flex justify-between items-center">
+            <span style="font-weight:600;font-size:13.5px">{{ m.subject }}</span>
+            <span style="font-size:11px;color:var(--muted)">{{ m.time }}</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px">To: {{ m.to }}</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ m.body[:80] }}…</div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div style="padding:24px;text-align:center;color:var(--muted)">No sent messages yet.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Inbox + Message viewer -->
+  <div style="display:flex;flex-direction:column;gap:20px">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">📥 Inbox</span>
+        <span class="badge badge-blue">{{ inbox|length }} message{{ 's' if inbox|length!=1 }}</span>
+      </div>
+      <div class="card-body" style="padding:0">
+        {% if inbox %}
+        {% for m in inbox|sort(attribute='time',reverse=True) %}
+        <div style="padding:14px 18px;border-bottom:1px solid var(--border);cursor:pointer;{% if not m.read %}background:#F0F6FF;{% endif %}" onclick="viewMsg('{{ m.id }}','{{ m.subject }}','From: {{ m.from }}','{{ m.time }}','{{ m.body|replace("'","\\'")|replace('\n',' ') }}','inbox')">
+          <div class="flex justify-between items-center">
+            <span style="font-weight:{% if not m.read %}700{% else %}600{% endif %};font-size:13.5px">
+              {% if not m.read %}<span style="display:inline-block;width:7px;height:7px;background:var(--blue-accent);border-radius:50%;margin-right:6px;vertical-align:middle"></span>{% endif %}
+              {{ m.subject }}
+            </span>
+            <span style="font-size:11px;color:var(--muted)">{{ m.time }}</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px">From: {{ m.from }}</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ m.body[:80] }}…</div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div style="padding:32px;text-align:center;color:var(--muted)">Your inbox is empty.</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Message viewer -->
+    <div class="card" id="msg-viewer" style="display:none">
+      <div class="card-header">
+        <span class="card-title" id="viewer-subject">Message</span>
+        <button class="btn btn-outline btn-sm" onclick="document.getElementById('msg-viewer').style.display='none'">✕ Close</button>
+      </div>
+      <div class="card-body">
+        <div style="margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border)">
+          <div id="viewer-from" style="font-size:13px;color:var(--muted)"></div>
+          <div id="viewer-time" style="font-size:12px;color:var(--muted);margin-top:2px"></div>
+        </div>
+        <div id="viewer-body" style="font-size:14px;line-height:1.8;color:var(--text)"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function viewMsg(id, subject, from, time, body, dir) {
+  document.getElementById('viewer-subject').textContent = subject;
+  document.getElementById('viewer-from').textContent = from;
+  document.getElementById('viewer-time').textContent = time;
+  document.getElementById('viewer-body').textContent = body;
+  document.getElementById('msg-viewer').style.display = 'block';
+  document.getElementById('msg-viewer').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+</script>
+{% endblock %}

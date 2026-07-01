@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% block title %}My Profile{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+{% block content %}
+
+<div class="grid-2" style="align-items:start;gap:24px">
+
+  <!-- Left: Student card + personal info update -->
+  <div style="display:flex;flex-direction:column;gap:20px">
+
+    <!-- Profile card -->
+    <div class="card">
+      <div class="card-body" style="text-align:center;padding:32px 22px">
+        <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--indigo),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;color:#fff;margin:0 auto 16px;font-family:'Space Grotesk',sans-serif">
+          {{ student.name[0] }}
+        </div>
+        <h2 style="font-size:20px;font-weight:700;color:var(--navy)">{{ student.name }}</h2>
+        <p style="color:var(--muted);font-size:13px;margin-top:4px">{{ student.program }} • Year {{ student.year }}</p>
+        <div style="display:inline-block;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:4px 14px;font-size:12px;font-weight:600;color:var(--indigo);margin-top:10px">
+          Student ID: {{ sid }}
+        </div>
+      </div>
+      <div style="border-top:1px solid var(--border)">
+        {% for label, val in [('Email', student.email),('Phone', student.phone),('Address', student.address)] %}
+        <div style="display:flex;padding:12px 22px;border-bottom:1px solid var(--border)">
+          <span style="width:80px;font-size:12px;font-weight:600;color:var(--muted);padding-top:1px">{{ label }}</span>
+          <span style="font-size:13.5px;color:var(--text)">{{ val }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Update info -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">✏️ Update Personal Information</span></div>
+      <div class="card-body">
+        <form method="POST">
+          <input type="hidden" name="action" value="update_info">
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input class="form-control" name="email" type="email" value="{{ student.email }}" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone Number</label>
+            <input class="form-control" name="phone" value="{{ student.phone }}">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Home / Current Address</label>
+            <textarea class="form-control" name="address" rows="2">{{ student.address }}</textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Change password + academic info -->
+  <div style="display:flex;flex-direction:column;gap:20px">
+
+    <!-- Change password -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">🔐 Change Password</span></div>
+      <div class="card-body">
+        <form method="POST">
+          <input type="hidden" name="action" value="change_password">
+          <div class="form-group">
+            <label class="form-label">Current Password</label>
+            <input class="form-control" name="current_password" type="password" placeholder="••••••••" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">New Password</label>
+            <input class="form-control" name="new_password" type="password" placeholder="At least 6 characters" required id="new-pwd" oninput="checkStrength(this.value)">
+            <div id="strength-bar" style="margin-top:6px"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Confirm New Password</label>
+            <input class="form-control" name="confirm_password" type="password" placeholder="Re-enter new password" required>
+          </div>
+          <button type="submit" class="btn btn-primary">Update Password</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Academic info (read-only) -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">🎓 Academic Information</span></div>
+      <div class="card-body">
+        {% for label, val in [
+          ('Program', student.program),
+          ('Year of Study', 'Year ' ~ student.year),
+          ('Academic Status', 'Active'),
+          ('Enrollment Type', 'Full-time'),
+          ('Faculty', 'Faculty of Computing'),
+          ('Intake', 'September 2023')
+        ] %}
+        <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)">
+          <span style="font-size:13px;color:var(--muted)">{{ label }}</span>
+          <span style="font-size:13.5px;font-weight:600;color:var(--text)">
+            {% if label == 'Academic Status' %}
+            <span class="badge badge-green">{{ val }}</span>
+            {% else %}{{ val }}{% endif %}
+          </span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function checkStrength(val) {
+  const bar = document.getElementById('strength-bar');
+  let score = 0;
+  if (val.length >= 6) score++;
+  if (val.length >= 10) score++;
+  if (/[A-Z]/.test(val)) score++;
+  if (/[0-9]/.test(val)) score++;
+  if (/[^A-Za-z0-9]/.test(val)) score++;
+  const labels = ['', 'Weak', 'Fair', 'Good', 'Strong', 'Very Strong'];
+  const colors = ['', '#EF4444', '#F59E0B', '#3B82F6', '#10B981', '#059669'];
+  bar.innerHTML = val ? `<div style="height:4px;border-radius:2px;background:${colors[score]};width:${score*20}%;transition:all .3s"></div><div style="font-size:11px;color:${colors[score]};margin-top:3px;font-weight:600">${labels[score]}</div>` : '';
+}
+</script>
+{% endblock %}

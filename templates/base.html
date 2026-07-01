@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}UniPortal{% endblock %} — In Lab 5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #0D1B35;
+    --navy-mid: #142244;
+    --indigo: #2A4B8D;
+    --blue-accent: #3B82F6;
+    --cyan: #22D3EE;
+    --gold: #F59E0B;
+    --green: #10B981;
+    --red: #EF4444;
+    --amber: #F59E0B;
+    --surface: #F8FAFF;
+    --card: #FFFFFF;
+    --border: #E2E8F8;
+    --text: #1E293B;
+    --muted: #64748B;
+    --sidebar-w: 240px;
+    --header-h: 64px;
+    --radius: 12px;
+    --shadow: 0 1px 3px rgba(13,27,53,.08), 0 4px 16px rgba(13,27,53,.06);
+    --shadow-lg: 0 8px 32px rgba(13,27,53,.12);
+  }
+
+  body { font-family: 'Inter', sans-serif; background: var(--surface); color: var(--text); min-height: 100vh; }
+  h1,h2,h3,h4 { font-family: 'Space Grotesk', sans-serif; }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    position: fixed; top: 0; left: 0; width: var(--sidebar-w); height: 100vh;
+    background: var(--navy); display: flex; flex-direction: column; z-index: 100;
+    overflow-y: auto;
+  }
+  .sidebar-brand {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  .brand-badge {
+    display: inline-block; background: var(--cyan); color: var(--navy);
+    font-size: 10px; font-weight: 700; letter-spacing: .08em;
+    padding: 2px 8px; border-radius: 4px; margin-bottom: 6px; text-transform: uppercase;
+  }
+  .brand-name { color: #fff; font-size: 18px; font-weight: 700; line-height: 1.2; }
+  .brand-sub { color: rgba(255,255,255,.4); font-size: 11px; margin-top: 2px; }
+
+  .sidebar-student {
+    padding: 16px 20px; border-bottom: 1px solid rgba(255,255,255,.08);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .student-avatar {
+    width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, var(--indigo), var(--cyan));
+    display: flex; align-items: center; justify-content: center; font-weight: 700; color: #fff; font-size: 14px; flex-shrink: 0;
+  }
+  .student-info .name { color: #fff; font-size: 13px; font-weight: 600; }
+  .student-info .sid { color: rgba(255,255,255,.4); font-size: 11px; }
+
+  .sidebar-nav { padding: 12px 12px; flex: 1; }
+  .nav-section-label {
+    color: rgba(255,255,255,.3); font-size: 10px; font-weight: 600; letter-spacing: .1em;
+    text-transform: uppercase; padding: 8px 8px 4px;
+  }
+  .nav-link {
+    display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px;
+    color: rgba(255,255,255,.6); text-decoration: none; font-size: 13.5px; font-weight: 500;
+    transition: all .15s; margin-bottom: 2px; cursor: pointer;
+  }
+  .nav-link:hover { background: rgba(255,255,255,.07); color: #fff; }
+  .nav-link.active { background: rgba(59,130,246,.25); color: var(--cyan); }
+  .nav-link .icon { font-size: 16px; width: 20px; text-align: center; }
+  .nav-link .badge {
+    margin-left: auto; background: var(--red); color: #fff;
+    font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 10px;
+  }
+
+  .sidebar-footer {
+    padding: 16px 20px; border-top: 1px solid rgba(255,255,255,.08);
+  }
+  .logout-btn {
+    display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,.4);
+    text-decoration: none; font-size: 13px; font-weight: 500;
+    padding: 8px 10px; border-radius: 8px; transition: all .15s; width: 100%;
+    background: none; border: none; cursor: pointer;
+  }
+  .logout-btn:hover { background: rgba(239,68,68,.15); color: #EF4444; }
+
+  /* ── Main ── */
+  .main { margin-left: var(--sidebar-w); min-height: 100vh; }
+  .topbar {
+    height: var(--header-h); background: var(--card); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 28px; position: sticky; top: 0; z-index: 50;
+  }
+  .page-title { font-size: 18px; font-weight: 600; color: var(--navy); }
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .date-chip {
+    font-size: 12px; color: var(--muted); background: var(--surface);
+    padding: 4px 10px; border-radius: 20px; border: 1px solid var(--border);
+  }
+
+  .content { padding: 28px; }
+
+  /* ── Flash messages ── */
+  .flash-container { margin-bottom: 20px; }
+  .flash {
+    padding: 12px 16px; border-radius: var(--radius); font-size: 14px; font-weight: 500;
+    display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
+  }
+  .flash.success { background: #D1FAE5; color: #065F46; border: 1px solid #A7F3D0; }
+  .flash.error { background: #FEE2E2; color: #991B1B; border: 1px solid #FECACA; }
+  .flash.warning { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
+  .flash.info { background: #DBEAFE; color: #1E40AF; border: 1px solid #BFDBFE; }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .card-header {
+    padding: 18px 22px 14px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .card-title { font-size: 15px; font-weight: 600; color: var(--navy); }
+  .card-body { padding: 20px 22px; }
+
+  /* ── Stat cards ── */
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .stat-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 20px 22px; box-shadow: var(--shadow); position: relative; overflow: hidden;
+  }
+  .stat-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  }
+  .stat-card.blue::before { background: var(--blue-accent); }
+  .stat-card.green::before { background: var(--green); }
+  .stat-card.gold::before { background: var(--gold); }
+  .stat-card.cyan::before { background: var(--cyan); }
+  .stat-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+  .stat-value { font-size: 32px; font-weight: 700; color: var(--navy); font-family: 'Space Grotesk', sans-serif; line-height: 1; }
+  .stat-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  /* ── Table ── */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  thead th {
+    background: var(--surface); padding: 10px 14px; text-align: left;
+    font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase;
+    letter-spacing: .06em; border-bottom: 1px solid var(--border);
+  }
+  tbody td { padding: 12px 14px; border-bottom: 1px solid var(--border); color: var(--text); }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: var(--surface); }
+
+  /* ── Badges ── */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 9px; border-radius: 20px; font-size: 11.5px; font-weight: 600;
+  }
+  .badge-green { background: #D1FAE5; color: #065F46; }
+  .badge-blue { background: #DBEAFE; color: #1E40AF; }
+  .badge-red { background: #FEE2E2; color: #991B1B; }
+  .badge-amber { background: #FEF3C7; color: #92400E; }
+  .badge-gray { background: #F1F5F9; color: #475569; }
+
+  /* ── Progress bar ── */
+  .progress-bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; margin-top: 4px; }
+  .progress-fill { height: 100%; border-radius: 3px; transition: width .4s; }
+  .fill-green { background: var(--green); }
+  .fill-amber { background: var(--amber); }
+  .fill-red { background: var(--red); }
+
+  /* ── Buttons ── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px;
+    border-radius: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer;
+    border: none; text-decoration: none; transition: all .15s;
+  }
+  .btn-primary { background: var(--blue-accent); color: #fff; }
+  .btn-primary:hover { background: #2563EB; }
+  .btn-success { background: var(--green); color: #fff; }
+  .btn-success:hover { background: #059669; }
+  .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--text); }
+  .btn-outline:hover { border-color: var(--blue-accent); color: var(--blue-accent); }
+  .btn-sm { padding: 5px 12px; font-size: 12px; }
+
+  /* ── Forms ── */
+  .form-group { margin-bottom: 16px; }
+  .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .form-control {
+    width: 100%; padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 8px;
+    font-size: 14px; font-family: inherit; color: var(--text); background: var(--card);
+    transition: border-color .15s; outline: none;
+  }
+  .form-control:focus { border-color: var(--blue-accent); box-shadow: 0 0 0 3px rgba(59,130,246,.1); }
+  textarea.form-control { resize: vertical; min-height: 90px; }
+  select.form-control { cursor: pointer; }
+
+  /* ── Grid helpers ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+  .mb-4 { margin-bottom: 16px; }
+  .mb-6 { margin-bottom: 24px; }
+  .mt-4 { margin-top: 16px; }
+  .flex { display: flex; }
+  .items-center { align-items: center; }
+  .gap-3 { gap: 12px; }
+  .justify-between { justify-content: space-between; }
+  .text-muted { color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+{% if session.student_id %}
+{% set student = students_data.get(session.student_id, {}) %}
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-badge">In Lab 5</div>
+    <div class="brand-name">UniPortal</div>
+    <div class="brand-sub">Student Information System</div>
+  </div>
+
+  <div class="sidebar-student">
+    <div class="student-avatar">{{ student.get('name','?')[0] }}</div>
+    <div class="student-info">
+      <div class="name">{{ student.get('name','').split()[0] }}</div>
+      <div class="sid">{{ session.student_id }}</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Main</div>
+    <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint=='dashboard' %}active{% endif %}">
+      <span class="icon">⊞</span> Dashboard
+    </a>
+    <a href="{{ url_for('grades') }}" class="nav-link {% if request.endpoint=='grades' %}active{% endif %}">
+      <span class="icon">📊</span> Grades
+    </a>
+    <a href="{{ url_for('attendance') }}" class="nav-link {% if request.endpoint=='attendance' %}active{% endif %}">
+      <span class="icon">📅</span> Attendance
+    </a>
+    <a href="{{ url_for('assignments') }}" class="nav-link {% if request.endpoint=='assignments' %}active{% endif %}">
+      <span class="icon">📁</span> Assignments
+    </a>
+    <div class="nav-section-label" style="margin-top:8px">Communication</div>
+    <a href="{{ url_for('messages') }}" class="nav-link {% if request.endpoint=='messages' %}active{% endif %}">
+      <span class="icon">✉️</span> Messages
+      {% set unread_count = namespace(n=0) %}
+      {% for m in messages_data.get(session.student_id, []) %}
+        {% if not m.read and m.direction == 'inbox' %}{% set unread_count.n = unread_count.n + 1 %}{% endif %}
+      {% endfor %}
+      {% if unread_count.n > 0 %}<span class="badge">{{ unread_count.n }}</span>{% endif %}
+    </a>
+    <div class="nav-section-label" style="margin-top:8px">Account</div>
+    <a href="{{ url_for('profile') }}" class="nav-link {% if request.endpoint=='profile' %}active{% endif %}">
+      <span class="icon">👤</span> My Profile
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <a href="{{ url_for('logout') }}" class="logout-btn">
+      <span>⬅</span> Sign Out
+    </a>
+  </div>
+</aside>
+{% endif %}
+
+<main class="main">
+  {% if session.student_id %}
+  <div class="topbar">
+    <div class="page-title">{% block page_title %}{% endblock %}</div>
+    <div class="topbar-right">
+      <span class="date-chip">🗓 {% block topbar_date %}{{ now }}{% endblock %}</span>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-container">
+      {% for cat, msg in messages %}
+      <div class="flash {{ cat }}">
+        {% if cat=='success' %}✓{% elif cat=='error' %}✕{% elif cat=='warning' %}⚠{% else %}ℹ{% endif %}
+        {{ msg }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </div>
+</main>
+</body>
+</html>
